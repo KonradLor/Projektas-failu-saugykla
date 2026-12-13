@@ -154,6 +154,9 @@ class Settings(BaseSettings):
     # AUTENTIFIKACIJOS NUSTATYMAI
     # ----------------------------------------
 
+    allowed_origins: str = "https://kondev.app"
+    sessions_valid_after: str = ""
+
     # Session cookie galiojimo laikas valandomis
     # 24h = patogu vartotojui, bet ne per ilgai (saugumas)
     session_expire_hours: int = Field(default=24, gt=0, le=168)

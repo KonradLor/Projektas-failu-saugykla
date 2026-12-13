@@ -169,6 +169,9 @@ uvicorn app.main:app --reload
 # → http://localhost:8000/konradvault.html
 ```
 
+- `ALLOWED_ORIGINS` – kableliais atskirtos leidžiamos naršyklės užklausų kilmės (numatytoji reikšmė `https://kondev.app`).
+- `SESSIONS_VALID_AFTER` – iki nurodyto UTC laiko (pvz., `2026-12-13T18:00:00Z`) sukurtos sesijos nebegalioja. Tuščia reikšmė patikrą išjungia.
+
 ### Production deployment (Linux serveris)
 
 ```bash

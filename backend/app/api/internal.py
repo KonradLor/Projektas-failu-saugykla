@@ -14,6 +14,7 @@ ENDPOINT'AI:
         jo aktyvios sesijos).
 """
 
+import hmac
 import logging
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
@@ -35,7 +36,7 @@ def require_internal_token(x_internal_token: str | None = Header(default=None)) 
     expected = settings.internal_api_token
     if not expected:
         raise HTTPException(status_code=503, detail="vidiniai endpoint'ai išjungti")
-    if not x_internal_token or x_internal_token != expected:
+    if not hmac.compare_digest((x_internal_token or "").encode("utf-8"), expected.encode("utf-8")):
         raise HTTPException(status_code=401, detail="neteisingas vidinis tokenas")
 
 

@@ -40,6 +40,7 @@ from app.core.encryption import encrypt_user_key, generate_user_key
 from app.core.security import hash_password
 from app.core.totp import generate_totp_secret
 from app.database import get_db
+from app.hardening import issued_before, parse_cutoff
 from app.models.session import Session as UserSession
 from app.models.user import User
 
@@ -52,6 +53,7 @@ logger = logging.getLogger(__name__)
 
 # Cookie pavadinimas – turi sutapti su tuo, kas nustatoma login metu
 SESSION_COOKIE_NAME = "konradvault_session"
+SESSIONS_VALID_AFTER = parse_cutoff(settings.sessions_valid_after)
 
 # ============================================
 # SSO (Authentik forward-auth per Caddy)
@@ -181,7 +183,7 @@ def get_current_user(
         )
 
     # 3. Tikriname ar sesija dar galioja (expires_at > dabar)
-    if session.is_expired:
+    if session.is_expired or issued_before(session.created_at, SESSIONS_VALID_AFTER):
         # Ištriname pasibaigusią sesiją iš DB (cleanup)
         db.delete(session)
         db.commit()

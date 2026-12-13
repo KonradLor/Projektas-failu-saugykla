@@ -36,6 +36,7 @@ from app import __app_name__, __description__, __version__
 from app.config import settings
 from app.core.logging_config import setup_logging
 from app.database import check_db_connection, init_db
+from app.hardening import origin_allowed
 
 
 # ============================================
@@ -265,6 +266,18 @@ async def limit_upload_body_size(request: Request, call_next):
                         )
                     },
                 )
+    return await call_next(request)
+
+
+ALLOWED_ORIGINS = {origin.strip() for origin in settings.allowed_origins.split(",") if origin.strip()}
+
+
+@app.middleware("http")
+async def check_origin(request: Request, call_next):
+    origin = request.headers.get("origin")
+    if not origin_allowed(request.method, origin, request.headers.get("sec-fetch-site"), ALLOWED_ORIGINS):
+        logger.warning("Rejected %s request with origin %r", request.method, origin)
+        return JSONResponse(status_code=403, content={"detail": "Užklausos kilmė neleidžiama"})
     return await call_next(request)
 
 
